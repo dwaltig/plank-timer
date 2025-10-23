@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plank Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .stat-item p:first-child {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-item p:last-child {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .sets-count {
+            color: #9333ea;
+        }
+
+        .best-time {
+            color: #10b981;
+        }
+
+        .challenge-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .challenge-info p:first-child {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .challenge-info p:last-child {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .timer-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 30px;
+        }
+
+        .timer-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .time {
+            font-size: 4rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .time.blue { color: #3b82f6; }
+        .time.green { color: #10b981; }
+        .time.yellow { color: #eab308; }
+        .time.red { color: #ef4444; }
+
+        .message {
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .rest-label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pb-notification {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #eab308;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .start-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #059669;
+        }
+
+        .pause-btn {
+            background: #eab308;
+            color: white;
+        }
+
+        .pause-btn:hover {
+            background: #ca8a04;
+        }
+
+        .stop-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #dc2626;
+        }
+
+        .rest-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .rest-btn:hover {
+            background: #2563eb;
+        }
+
+        .reset-btn {
+            background: #6b7280;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #4b5563;
+        }
+
+        .challenge-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .challenge-btn:hover {
+            opacity: 0.9;
+        }
+
+        .challenge-btn.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .tips {
+            margin-top: 25px;
+            padding: 20px;
+            background: #dbeafe;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .tips strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.3s;
+            transform-origin: 50% 50%;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💪 Plank Timer</h1>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <p>Sets Today</p>
+                <p class="sets-count" id="sets">0</p>
+            </div>
+            <div class="stat-item">
+                <p>Personal Best</p>
+                <p class="best-time" id="personalBest">00:00</p>
+            </div>
+        </div>
+
+        <div id="challengeInfo" class="challenge-info hidden">
+            <p><strong>30-Day Challenge</strong></p>
+            <p>Day <span id="challengeDayNum">1</span>: <span id="challengeGoal">20s</span></p>
+        </div>
+
+        <div class="timer-container">
+            <svg width="280" height="280" class="progress-ring">
+                <circle
+                    cx="140"
+                    cy="140"
+                    r="130"
+                    stroke="#e5e7eb"
+                    stroke-width="12"
+                    fill="none"
+                />
+                <circle
+                    id="progressCircle"
+                    class="progress-ring-circle"
+                    cx="140"
+                    cy="140"
+                    r="130"
+                    stroke="#8b5cf6"
+                    stroke-width="12"
+                    fill="none"
+                    stroke-dasharray="817"
+                    stroke-dashoffset="817"
+                    stroke-linecap="round"
+                />
+            </svg>
+            
+            <div class="timer-display">
+                <div id="restMode" class="hidden">
+                    <p class="rest-label">Rest Time</p>
+                    <p class="time red" id="restTime">60s</p>
+                </div>
+                <div id="plankMode">
+                    <p class="time blue" id="timeDisplay">00:00</p>
+                    <p class="message hidden" id="message">You've got this! 💪</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="pbNotification" class="pb-notification hidden">
+            🏆 New Personal Best! 🏆
+        </div>
+
+        <div class="controls">
+            <button id="challengeToggle" class="challenge-btn">Start 30-Day Challenge</button>
+            
+            <button id="startBtn" class="start-btn">Start Plank</button>
+            
+            <div id="activeControls" class="button-row hidden">
+                <button id="pauseBtn" class="pause-btn">Pause</button>
+                <button id="stopBtn" class="stop-btn">Stop</button>
+            </div>
+
+            <button id="restBtn" class="rest-btn hidden">Finish Set & Rest (60s)</button>
+            <button id="resetBtn" class="reset-btn hidden">Reset All</button>
+        </div>
+
+        <div class="tips">
+            <strong>💡 Tips:</strong>
+            Keep your body straight, engage your core, and breathe steadily. Start with 20-30 seconds and gradually increase your time!
+        </div>
+    </div>
+
+    <script>
+        let time = 0;
+        let restTime = 0;
+        let sets = 0;
+        let isActive = false;
+        let isPaused = false;
+        let isResting = false;
+        let interval = null;
+        let personalBest = parseInt(localStorage.getItem('plankBest') || '0');
+        let messageIndex = 0;
+        let challengeDay = parseInt(localStorage.getItem('challengeDay') || '1');
+        let challengeMode = localStorage.getItem('challengeMode') === 'true';
+        let audioContext = null;
+
+        const messages = [
+            "You've got this! 💪",
+            "Core of steel! 🔥",
+            "Stay strong! 🌟",
+            "Beast mode! 🦁",
+            "Crushing it! ⚡",
+            "Don't give up! 🎯",
+            "You're amazing! ✨"
+        ];
+
+        // 30-day challenge program
+        const challengeProgram = [
+            { day: 1, target: 20, sets: 1 },
+            { day: 2, target: 20, sets: 1 },
+            { day: 3, target: 25, sets: 1 },
+            { day: 4, target: 25, sets: 1 },
+            { day: 5, target: 25, sets: 1 },
+            { day: 6, target: 0, sets: 0, rest: true },
+            { day: 7, target: 25, sets: 2 },
+            { day: 8, target: 30, sets: 1 },
+            { day: 9, target: 30, sets: 1 },
+            { day: 10, target: 30, sets: 1 },
+            { day: 11, target: 30, sets: 2 },
+            { day: 12, target: 35, sets: 1 },
+            { day: 13, target: 0, sets: 0, rest: true },
+            { day: 14, target: 35, sets: 1 },
+            { day: 15, target: 35, sets: 1 },
+            { day: 16, target: 35, sets: 2 },
+            { day: 17, target: 40, sets: 1 },
+            { day: 18, target: 40, sets: 1 },
+            { day: 19, target: 0, sets: 0, rest: true },
+            { day: 20, target: 40, sets: 1 },
+            { day: 21, target: 40, sets: 2 },
+            { day: 22, target: 45, sets: 1 },
+            { day: 23, target: 45, sets: 1 },
+            { day: 24, target: 45, sets: 1 },
+            { day: 25, target: 45, sets: 2 },
+            { day: 26, target: 0, sets: 0, rest: true },
+            { day: 27, target: 50, sets: 1 },
+            { day: 28, target: 55, sets: 1 },
+            { day: 29, target: 60, sets: 1 },
+            { day: 30, target: 60, sets: 2 }
+        ];
+
+        // Initialize audio
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Play pleasant beep sound
+        function playBeep() {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800; // Pleasant frequency
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        const elements = {
+            timeDisplay: document.getElementById('timeDisplay'),
+            restTime: document.getElementById('restTime'),
+            message: document.getElementById('message'),
+            sets: document.getElementById('sets'),
+            personalBest: document.getElementById('personalBest'),
+            startBtn: document.getElementById('startBtn'),
+            pauseBtn: document.getElementById('pauseBtn'),
+            stopBtn: document.getElementById('stopBtn'),
+            restBtn: document.getElementById('restBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            activeControls: document.getElementById('activeControls'),
+            progressCircle: document.getElementById('progressCircle'),
+            pbNotification: document.getElementById('pbNotification'),
+            plankMode: document.getElementById('plankMode'),
+            restMode: document.getElementById('restMode'),
+            challengeToggle: document.getElementById('challengeToggle'),
+            challengeInfo: document.getElementById('challengeInfo'),
+            challengeDayNum: document.getElementById('challengeDayNum'),
+            challengeGoal: document.getElementById('challengeGoal')
+        };
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            elements.timeDisplay.textContent = formatTime(time);
+            elements.sets.textContent = sets;
+            elements.personalBest.textContent = formatTime(personalBest);
+            elements.restTime.textContent = `${restTime}s`;
+
+            // Update color based on time
+            elements.timeDisplay.className = 'time';
+            if (time < 30) elements.timeDisplay.classList.add('blue');
+            else if (time < 60) elements.timeDisplay.classList.add('green');
+            else if (time < 90) elements.timeDisplay.classList.add('yellow');
+            else elements.timeDisplay.classList.add('red');
+
+            // Update progress ring
+            if (isResting) {
+                const progress = (restTime / 60) * 817;
+                elements.progressCircle.style.strokeDashoffset = 817 - progress;
+                elements.progressCircle.style.stroke = '#ef4444';
+            } else {
+                const progress = Math.min((time / 120) * 817, 817);
+                elements.progressCircle.style.strokeDashoffset = 817 - progress;
+                elements.progressCircle.style.stroke = '#8b5cf6';
+            }
+
+            // Show PB notification
+            if (isActive && time > personalBest && time > 0) {
+                elements.pbNotification.classList.remove('hidden');
+            } else {
+                elements.pbNotification.classList.add('hidden');
+            }
+
+            // Toggle rest/plank mode display
+            if (isResting) {
+                elements.plankMode.classList.add('hidden');
+                elements.restMode.classList.remove('hidden');
+            } else {
+                elements.plankMode.classList.remove('hidden');
+                elements.restMode.classList.add('hidden');
+            }
+        }
+
+        function tick() {
+            if (isResting) {
+                restTime--;
+                if (restTime <= 0) {
+                    isResting = false;
+                    restTime = 0;
+                }
+            } else {
+                time++;
+                
+                // Play beep every 10 seconds
+                if (time % 10 === 0) {
+                    playBeep();
+                }
+                
+                // Change message every 15 seconds
+                if (time % 15 === 0) {
+                    messageIndex = Math.floor(Math.random() * messages.length);
+                    elements.message.textContent = messages[messageIndex];
+                }
+            }
+            updateDisplay();
+        }
+
+        function start() {
+            initAudio(); // Initialize audio on first interaction
+            isActive = true;
+            isPaused = false;
+            elements.message.classList.remove('hidden');
+            interval = setInterval(tick, 1000);
+            updateButtons();
+        }
+
+        function toggleChallenge() {
+            challengeMode = !challengeMode;
+            localStorage.setItem('challengeMode', challengeMode);
+            
+            if (challengeMode) {
+                elements.challengeToggle.textContent = 'Exit Challenge';
+                elements.challengeToggle.classList.add('active');
+                elements.challengeInfo.classList.remove('hidden');
+            } else {
+                elements.challengeToggle.textContent = 'Start 30-Day Challenge';
+                elements.challengeToggle.classList.remove('active');
+                elements.challengeInfo.classList.add('hidden');
+            }
+            updateChallengeDisplay();
+        }
+
+        function updateChallengeDisplay() {
+            if (challengeMode && challengeDay <= 30) {
+                const dayData = challengeProgram[challengeDay - 1];
+                elements.challengeDayNum.textContent = challengeDay;
+                
+                if (dayData.rest) {
+                    elements.challengeGoal.textContent = 'Rest Day 🌟';
+                } else if (dayData.sets > 1) {
+                    elements.challengeGoal.textContent = `${dayData.sets} x ${dayData.target}s`;
+                } else {
+                    elements.challengeGoal.textContent = `${dayData.target}s`;
+                }
+            }
+        }
+
+        function completeChallenge() {
+            if (challengeMode && challengeDay <= 30) {
+                const dayData = challengeProgram[challengeDay - 1];
+                
+                // Check if they completed the day's goal
+                if (!dayData.rest && time >= dayData.target) {
+                    challengeDay++;
+                    localStorage.setItem('challengeDay', challengeDay);
+                    
+                    if (challengeDay > 30) {
+                        alert('🎉 Congratulations! You completed the 30-Day Challenge! 🎉');
+                        challengeMode = false;
+                        challengeDay = 1;
+                        localStorage.setItem('challengeMode', false);
+                        localStorage.setItem('challengeDay', 1);
+                        toggleChallenge();
+                    } else {
+                        updateChallengeDisplay();
+                    }
+                }
+            }
+        }
+
+        function pause() {
+            isPaused = !isPaused;
+            if (isPaused) {
+                clearInterval(interval);
+                elements.pauseBtn.textContent = 'Resume';
+            } else {
+                interval = setInterval(tick, 1000);
+                elements.pauseBtn.textContent = 'Pause';
+            }
+        }
+
+        function stop() {
+            if (time > personalBest) {
+                personalBest = time;
+                localStorage.setItem('plankBest', personalBest.toString());
+            }
+            
+            completeChallenge(); // Check if challenge day is completed
+            
+            clearInterval(interval);
+            isActive = false;
+            isPaused = false;
+            if (!isResting) {
+                sets++;
+            }
+            time = 0;
+            elements.message.classList.add('hidden');
+            updateButtons();
+            updateDisplay();
+        }
+
+        function rest() {
+            if (time > personalBest) {
+                personalBest = time;
+                localStorage.setItem('plankBest', personalBest.toString());
+            }
+            sets++;
+            isResting = true;
+            restTime = 60;
+            time = 0;
+            updateButtons();
+            updateDisplay();
+        }
+
+        function reset() {
+            clearInterval(interval);
+            isActive = false;
+            isPaused = false;
+            isResting = false;
+            time = 0;
+            restTime = 0;
+            sets = 0;
+            messageIndex = 0;
+            elements.message.textContent = messages[0];
+            elements.message.classList.add('hidden');
+            updateButtons();
+            updateDisplay();
+        }
+
+        function updateButtons() {
+            if (!isActive && !isResting) {
+                elements.startBtn.classList.remove('hidden');
+                elements.activeControls.classList.add('hidden');
+                elements.restBtn.classList.add('hidden');
+            } else {
+                elements.startBtn.classList.add('hidden');
+                elements.activeControls.classList.remove('hidden');
+                
+                if (isActive && !isResting && !isPaused) {
+                    elements.restBtn.classList.remove('hidden');
+                } else {
+                    elements.restBtn.classList.add('hidden');
+                }
+            }
+
+            elements.pauseBtn.disabled = isResting;
+            
+            if (sets > 0 || time > 0) {
+                elements.resetBtn.classList.remove('hidden');
+            } else {
+                elements.resetBtn.classList.add('hidden');
+            }
+        }
+
+        elements.startBtn.addEventListener('click', start);
+        elements.pauseBtn.addEventListener('click', pause);
+        elements.stopBtn.addEventListener('click', stop);
+        elements.restBtn.addEventListener('click', rest);
+        elements.resetBtn.addEventListener('click', reset);
+        elements.challengeToggle.addEventListener('click', toggleChallenge);
+
+        // Initialize challenge display if active
+        if (challengeMode) {
+            elements.challengeToggle.classList.add('active');
+            elements.challengeToggle.textContent = 'Exit Challenge';
+            elements.challengeInfo.classList.remove('hidden');
+            updateChallengeDisplay();
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
